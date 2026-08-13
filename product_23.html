@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大禾投资-掘金3年期第1期私募证券投资基金 - 净值走势</title>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  .viz-root {
+    --surface-1: #fcfcfb;
+    --surface-page: #f9f9f7;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --gridline: #e1e0d9;
+    --baseline: #c3c2b7;
+    --series-blue: #3987e5;
+    --series-blue-light: #cde2fb;
+    --series-blue-dark: #1c5cab;
+    --series-orange: #e8913a;
+    --series-orange-light: #fbe3c8;
+    --series-green: #2a9d6a;
+    --series-red: #d03b3b;
+    --bar-fill: #3987e5;
+    --bar-hover: #2a78d6;
+    --line-stroke: #3987e5;
+    --area-fill: rgba(57, 135, 229, 0.10);
+    --dot-fill: #3987e5;
+    --border-ring: rgba(11,11,11,0.10);
+    color-scheme: light;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--surface-page);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #1a1a19;
+      --surface-page: #0d0d0d;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --gridline: #2c2c2a;
+      --baseline: #383835;
+      --series-blue: #3987e5;
+      --series-blue-light: #104281;
+      --series-blue-dark: #86b6ef;
+      --series-orange: #e8913a;
+      --series-orange-light: #5c3a10;
+      --bar-fill: #3987e5;
+      --bar-hover: #5598e7;
+      --line-stroke: #3987e5;
+      --area-fill: rgba(57, 135, 229, 0.15);
+      --dot-fill: #3987e5;
+      --border-ring: rgba(255,255,255,0.10);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1: #1a1a19;
+    --surface-page: #0d0d0d;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --gridline: #2c2c2a;
+    --baseline: #383835;
+    --series-blue: #3987e5;
+    --series-blue-light: #104281;
+    --series-blue-dark: #86b6ef;
+    --series-orange: #e8913a;
+    --series-orange-light: #5c3a10;
+    --bar-fill: #3987e5;
+    --bar-hover: #5598e7;
+    --line-stroke: #3987e5;
+    --area-fill: rgba(57, 135, 229, 0.15);
+    --dot-fill: #3987e5;
+    --border-ring: rgba(255,255,255,0.10);
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .header h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+  .header p { font-size: 13px; color: var(--text-secondary); }
+  .back-link { display: inline-block; font-size: 13px; color: var(--series-blue); text-decoration: none; padding: 6px 14px; border: 1px solid var(--border-ring); border-radius: 6px; background: var(--surface-1); transition: all 0.15s; }
+  .back-link:hover { background: var(--series-blue-light); }
+  .chart-card { background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 8px; padding: 24px 28px 20px; margin-bottom: 20px; }
+  .chart-card h2 { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .chart-card .subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  svg { display: block; width: 100%; }
+  .tooltip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 6px; padding: 8px 12px; font-size: 12px; color: var(--text-primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); z-index: 1000; opacity: 0; transition: opacity 0.15s; line-height: 1.6; }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .period { font-weight: 600; margin-bottom: 2px; }
+  .tooltip .value { color: var(--text-secondary); }
+  .tooltip .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .legend-row { display: flex; gap: 24px; margin-bottom: 12px; font-size: 12px; color: var(--text-secondary); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 3px; }
+  .legend-swatch.bar { background: var(--bar-fill); }
+  .legend-swatch.line { width: 20px; height: 2px; background: var(--line-stroke); border-radius: 1px; }
+  .legend-swatch.line-orange { width: 20px; height: 2px; background: var(--series-orange); border-radius: 1px; }
+  .summary-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat { background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 8px; padding: 16px 20px; }
+  .stat .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat .number { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+  .stat .delta { font-size: 12px; margin-top: 2px; }
+  .stat .delta.up { color: var(--series-red); }
+  .stat .delta.down { color: var(--series-green); }
+  .table-view { margin-top: 24px; background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 8px; overflow: hidden; }
+  .table-view summary { padding: 12px 20px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-secondary); user-select: none; }
+  .table-view .table-wrap { overflow-x: auto; max-height: 500px; overflow-y: auto; }
+  .table-view table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .table-view th { text-align: left; padding: 8px 16px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--gridline); font-variant-numeric: tabular-nums; position: sticky; top: 0; background: var(--surface-1); z-index: 1; }
+  .table-view td { padding: 6px 16px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .table-view td:first-child { color: var(--text-primary); font-weight: 500; }
+  .table-view tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+  .table-view .highlight td { background: rgba(57,135,229,0.06); font-weight: 600; }
+  .data-source { margin-top: 24px; padding: 12px 20px; background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 8px; font-size: 12px; color: var(--text-muted); }
+  .data-source strong { color: var(--text-secondary); }
+  /* 索引页样式 */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 20px; }
+  .product-card { background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 8px; padding: 16px 20px; text-decoration: none; color: inherit; transition: all 0.15s; display: block; }
+  .product-card:hover { border-color: var(--series-blue); box-shadow: 0 2px 12px rgba(57,135,229,0.12); transform: translateY(-1px); }
+  .product-card .name { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+  .product-card .meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
+  .product-card .nav { font-size: 13px; font-weight: 700; color: var(--series-blue); margin-top: 8px; }
+  .product-card .nav.up { color: var(--series-red); }
+  .product-card .nav.down { color: var(--series-green); }
+  .section-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--gridline); }
+  .summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .summary-card { background: var(--surface-1); border: 1px solid var(--border-ring); border-radius: 8px; padding: 20px; text-decoration: none; color: inherit; transition: all 0.15s; }
+  .summary-card:hover { border-color: var(--series-blue); box-shadow: 0 2px 12px rgba(57,135,229,0.12); }
+  .summary-card .title { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .summary-card .desc { font-size: 12px; color: var(--text-muted); }
+  .search-box { width: 100%; max-width: 400px; padding: 10px 16px; border: 1px solid var(--border-ring); border-radius: 8px; font-size: 14px; background: var(--surface-1); color: var(--text-primary); font-family: inherit; margin-bottom: 16px; }
+  .search-box:focus { outline: none; border-color: var(--series-blue); }
+</style>
+
+</head>
+<body class="viz-root">
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>大禾投资-掘金3年期第1期私募证券投资基金</h1>
+      <p>周度净值走势 · 2020/03/17 至 2026/06/12 · 共 321 周数据</p>
+    </div>
+    <a href="index.html" class="back-link">← 返回产品列表</a>
+  </div>
+  
+    <div class="summary-stats">
+      <div class="stat">
+        <div class="label">最新复权净值</div>
+        <div class="number">2.1530</div>
+        <div class="delta">截至 2026/06/12</div>
+      </div>
+      <div class="stat">
+        <div class="label">成立以来收益</div>
+        <div class="number up" style="color:var(--series-red)">115.30%</div>
+        <div class="delta">沪深300同期 28.78%</div>
+      </div>
+      <div class="stat">
+        <div class="label">年化收益率</div>
+        <div class="number up" style="color:var(--series-red)">13.08%</div>
+        <div class="delta">年化波动 24.81%</div>
+      </div>
+      <div class="stat">
+        <div class="label">最大回撤</div>
+        <div class="number" style="color:var(--series-green)">-59.44%</div>
+        <div class="delta">夏普比率 0.45</div>
+      </div>
+      <div class="stat">
+        <div class="label">近一年收益</div>
+        <div class="number up" style="color:var(--series-red)">18.23%</div>
+        <div class="delta">本周涨跌 2.04%</div>
+      </div>
+      <div class="stat">
+        <div class="label">累计净值数据</div>
+        <div class="number">321<small style="font-size:14px;font-weight:400;"> 周</small></div>
+        <div class="delta">2020/03/17 至今</div>
+      </div>
+    </div>
+    
+  <!-- 图1：净值走势 vs 沪深300 -->
+  <div class="chart-card">
+    <h2>复权净值走势 vs 沪深300（归一化）</h2>
+    <p class="subtitle">起点均归一为1 · 蓝线=产品复权净值 · 橙线=沪深300指数</p>
+    <div class="legend-row">
+      <div class="legend-item"><span class="legend-swatch line"></span> 产品复权净值</div>
+      <div class="legend-item"><span class="legend-swatch line-orange"></span> 沪深300</div>
+    </div>
+    <div id="chart1-container"></div>
+  </div>
+  <!-- 图2：资产净值变化 -->
+  <div class="chart-card">
+    <h2>资产净值规模变化</h2>
+    <p class="subtitle">单位：人民币元 · 柱高=期末资产净值</p>
+    <div class="legend-row">
+      <div class="legend-item"><span class="legend-swatch bar"></span> 资产净值</div>
+    </div>
+    <div id="chart2-container"></div>
+  </div>
+  <!-- 数据表格 -->
+  <div class="table-view">
+    <details>
+      <summary>📋 查看完整数据表（最近100周）</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>净值日期</th><th>单位净值</th><th>累计单位净值</th><th>复权净值</th><th>周涨跌幅</th><th>资产净值（元）</th><th>沪深300</th>
+          </tr></thead>
+          <tbody><tr class="highlight">
+          <td>2026/06/12</td>
+          <td>2.1530</td>
+          <td>2.1530</td>
+          <td>2.1530</td>
+          <td><span style="color:var(--series-red)">+2.04%</span></td>
+          <td>187,750,633.80</td>
+          <td>4777.32</td>
+        </tr><tr>
+          <td>2026/06/05</td>
+          <td>2.1100</td>
+          <td>2.1100</td>
+          <td>2.1100</td>
+          <td><span style="color:var(--series-red)">+0.38%</span></td>
+          <td>187,053,678.43</td>
+          <td>4816.92</td>
+        </tr><tr>
+          <td>2026/05/29</td>
+          <td>2.1020</td>
+          <td>2.1020</td>
+          <td>2.1020</td>
+          <td><span style="color:var(--series-red)">+0.72%</span></td>
+          <td>191,923,327.37</td>
+          <td>4892.12</td>
+        </tr><tr>
+          <td>2026/05/22</td>
+          <td>2.0870</td>
+          <td>2.0870</td>
+          <td>2.0870</td>
+          <td><span style="color:var(--series-green)">-3.02%</span></td>
+          <td>190,601,699.75</td>
+          <td>4845.10</td>
+        </tr><tr>
+          <td>2026/05/15</td>
+          <td>2.1520</td>
+          <td>2.1520</td>
+          <td>2.1520</td>
+          <td><span style="color:var(--series-red)">+1.89%</span></td>
+          <td>196,523,762.73</td>
+          <td>4859.59</td>
+        </tr><tr>
+          <td>2026/05/08</td>
+          <td>2.1120</td>
+          <td>2.1120</td>
+          <td>2.1120</td>
+          <td><span style="color:var(--series-green)">-0.47%</span></td>
+          <td>196,962,628.83</td>
+          <td>4871.91</td>
+        </tr><tr>
+          <td>2026/04/30</td>
+          <td>2.1220</td>
+          <td>2.1220</td>
+          <td>2.1220</td>
+          <td><span style="color:var(--series-red)">+1.58%</span></td>
+          <td>197,951,709.20</td>
+          <td>4807.31</td>
+        </tr><tr>
+          <td>2026/04/24</td>
+          <td>2.0890</td>
+          <td>2.0890</td>
+          <td>2.0890</td>
+          <td><span style="color:var(--series-red)">+1.36%</span></td>
+          <td>194,840,661.09</td>
+          <td>4769.37</td>
+        </tr><tr>
+          <td>2026/04/17</td>
+          <td>2.0610</td>
+          <td>2.0610</td>
+          <td>2.0610</td>
+          <td><span style="color:var(--series-red)">+1.53%</span></td>
+          <td>192,184,320.64</td>
+          <td>4728.67</td>
+        </tr><tr>
+          <td>2026/04/10</td>
+          <td>2.0300</td>
+          <td>2.0300</td>
+          <td>2.0300</td>
+          <td><span style="color:var(--series-green)">-0.10%</span></td>
+          <td>191,366,503.01</td>
+          <td>4636.57</td>
+        </tr><tr>
+          <td>2026/04/03</td>
+          <td>2.0320</td>
+          <td>2.0320</td>
+          <td>2.0320</td>
+          <td><span style="color:var(--series-red)">+2.32%</span></td>
+          <td>191,498,635.00</td>
+          <td>4440.79</td>
+        </tr><tr>
+          <td>2026/03/27</td>
+          <td>1.9860</td>
+          <td>1.9860</td>
+          <td>1.9860</td>
+          <td><span style="color:var(--series-green)">-0.85%</span></td>
+          <td>187,233,515.19</td>
+          <td>4502.57</td>
+        </tr><tr>
+          <td>2026/03/20</td>
+          <td>2.0030</td>
+          <td>2.0030</td>
+          <td>2.0030</td>
+          <td><span style="color:var(--series-green)">-1.62%</span></td>
+          <td>188,754,581.91</td>
+          <td>4567.02</td>
+        </tr><tr>
+          <td>2026/03/13</td>
+          <td>2.0360</td>
+          <td>2.0360</td>
+          <td>2.0360</td>
+          <td><span style="color:var(--text-secondary)">+0.00%</span></td>
+          <td>191,874,881.46</td>
+          <td>4669.14</td>
+        </tr><tr>
+          <td>2026/03/06</td>
+          <td>2.0360</td>
+          <td>2.0360</td>
+          <td>2.0360</td>
+          <td><span style="color:var(--series-green)">-2.86%</span></td>
+          <td>199,997,304.46</td>
+          <td>4660.44</td>
+        </tr><tr>
+          <td>2026/02/27</td>
+          <td>2.0960</td>
+          <td>2.0960</td>
+          <td>2.0960</td>
+          <td><span style="color:var(--series-green)">-0.90%</span></td>
+          <td>205,890,475.96</td>
+          <td>4710.65</td>
+        </tr><tr>
+          <td>2026/02/13</td>
+          <td>2.1150</td>
+          <td>2.1150</td>
+          <td>2.1150</td>
+          <td><span style="color:var(--series-green)">-0.80%</span></td>
+          <td>207,769,058.82</td>
+          <td>4660.41</td>
+        </tr><tr>
+          <td>2026/02/06</td>
+          <td>2.1320</td>
+          <td>2.1320</td>
+          <td>2.1320</td>
+          <td><span style="color:var(--series-red)">+3.29%</span></td>
+          <td>218,167,163.23</td>
+          <td>4643.60</td>
+        </tr><tr>
+          <td>2026/01/30</td>
+          <td>2.0640</td>
+          <td>2.0640</td>
+          <td>2.0640</td>
+          <td><span style="color:var(--series-red)">+1.57%</span></td>
+          <td>211,226,234.24</td>
+          <td>4706.34</td>
+        </tr><tr>
+          <td>2026/01/23</td>
+          <td>2.0320</td>
+          <td>2.0320</td>
+          <td>2.0320</td>
+          <td><span style="color:var(--series-green)">-1.26%</span></td>
+          <td>207,891,511.59</td>
+          <td>4702.50</td>
+        </tr><tr>
+          <td>2026/01/16</td>
+          <td>2.0580</td>
+          <td>2.0580</td>
+          <td>2.0580</td>
+          <td><span style="color:var(--series-green)">-2.14%</span></td>
+          <td>210,524,896.85</td>
+          <td>4731.87</td>
+        </tr><tr>
+          <td>2026/01/09</td>
+          <td>2.1030</td>
+          <td>2.1030</td>
+          <td>2.1030</td>
+          <td><span style="color:var(--series-red)">+1.45%</span></td>
+          <td>234,859,579.24</td>
+          <td>4758.92</td>
+        </tr><tr>
+          <td>2025/12/31</td>
+          <td>2.0730</td>
+          <td>2.0730</td>
+          <td>2.0730</td>
+          <td><span style="color:var(--series-green)">-0.72%</span></td>
+          <td>231,536,995.37</td>
+          <td>4629.94</td>
+        </tr><tr>
+          <td>2025/12/26</td>
+          <td>2.0880</td>
+          <td>2.0880</td>
+          <td>2.0880</td>
+          <td><span style="color:var(--series-green)">-0.62%</span></td>
+          <td>233,190,593.85</td>
+          <td>4657.24</td>
+        </tr><tr>
+          <td>2025/12/19</td>
+          <td>2.1010</td>
+          <td>2.1010</td>
+          <td>2.1010</td>
+          <td><span style="color:var(--text-secondary)">+0.00%</span></td>
+          <td>236,140,937.12</td>
+          <td>4568.18</td>
+        </tr><tr>
+          <td>2025/12/12</td>
+          <td>2.1010</td>
+          <td>2.1010</td>
+          <td>2.1010</td>
+          <td><span style="color:var(--series-green)">-3.00%</span></td>
+          <td>236,105,361.11</td>
+          <td>4580.95</td>
+        </tr><tr>
+          <td>2025/12/05</td>
+          <td>2.1660</td>
+          <td>2.1660</td>
+          <td>2.1660</td>
+          <td><span style="color:var(--series-red)">+2.41%</span></td>
+          <td>252,232,881.46</td>
+          <td>4584.54</td>
+        </tr><tr>
+          <td>2025/11/28</td>
+          <td>2.1150</td>
+          <td>2.1150</td>
+          <td>2.1150</td>
+          <td><span style="color:var(--series-red)">+1.34%</span></td>
+          <td>246,330,935.81</td>
+          <td>4526.66</td>
+        </tr><tr>
+          <td>2025/11/21</td>
+          <td>2.0870</td>
+          <td>2.0870</td>
+          <td>2.0870</td>
+          <td><span style="color:var(--series-green)">-0.62%</span></td>
+          <td>243,036,301.59</td>
+          <td>4453.61</td>
+        </tr><tr>
+          <td>2025/11/14</td>
+          <td>2.1000</td>
+          <td>2.1000</td>
+          <td>2.1000</td>
+          <td><span style="color:var(--series-red)">+2.84%</span></td>
+          <td>244,492,784.33</td>
+          <td>4628.14</td>
+        </tr><tr>
+          <td>2025/11/07</td>
+          <td>2.0420</td>
+          <td>2.0420</td>
+          <td>2.0420</td>
+          <td><span style="color:var(--series-green)">-0.20%</span></td>
+          <td>240,601,677.31</td>
+          <td>4678.79</td>
+        </tr><tr>
+          <td>2025/10/31</td>
+          <td>2.0460</td>
+          <td>2.0460</td>
+          <td>2.0460</td>
+          <td><span style="color:var(--series-red)">+1.69%</span></td>
+          <td>241,022,267.96</td>
+          <td>4640.67</td>
+        </tr><tr>
+          <td>2025/10/24</td>
+          <td>2.0120</td>
+          <td>2.0120</td>
+          <td>2.0120</td>
+          <td><span style="color:var(--series-red)">+2.81%</span></td>
+          <td>236,983,079.48</td>
+          <td>4660.68</td>
+        </tr><tr>
+          <td>2025/10/17</td>
+          <td>1.9570</td>
+          <td>1.9570</td>
+          <td>1.9570</td>
+          <td><span style="color:var(--series-green)">-0.76%</span></td>
+          <td>230,513,671.25</td>
+          <td>4514.23</td>
+        </tr><tr>
+          <td>2025/10/10</td>
+          <td>1.9720</td>
+          <td>1.9720</td>
+          <td>1.9720</td>
+          <td><span style="color:var(--series-green)">-0.20%</span></td>
+          <td>235,041,237.11</td>
+          <td>4616.83</td>
+        </tr><tr>
+          <td>2025/09/30</td>
+          <td>1.9760</td>
+          <td>1.9760</td>
+          <td>1.9760</td>
+          <td><span style="color:var(--series-green)">-1.00%</span></td>
+          <td>235,455,058.47</td>
+          <td>4640.69</td>
+        </tr><tr>
+          <td>2025/09/26</td>
+          <td>1.9960</td>
+          <td>1.9960</td>
+          <td>1.9960</td>
+          <td><span style="color:var(--series-red)">+0.20%</span></td>
+          <td>237,850,567.34</td>
+          <td>4550.05</td>
+        </tr><tr>
+          <td>2025/09/19</td>
+          <td>1.9920</td>
+          <td>1.9920</td>
+          <td>1.9920</td>
+          <td><span style="color:var(--series-green)">-0.75%</span></td>
+          <td>237,772,434.15</td>
+          <td>4501.92</td>
+        </tr><tr>
+          <td>2025/09/12</td>
+          <td>2.0070</td>
+          <td>2.0070</td>
+          <td>2.0070</td>
+          <td><span style="color:var(--series-red)">+0.10%</span></td>
+          <td>239,599,247.89</td>
+          <td>4522.00</td>
+        </tr><tr>
+          <td>2025/09/05</td>
+          <td>2.0050</td>
+          <td>2.0050</td>
+          <td>2.0050</td>
+          <td><span style="color:var(--series-red)">+3.08%</span></td>
+          <td>247,588,561.50</td>
+          <td>4460.32</td>
+        </tr><tr>
+          <td>2025/08/29</td>
+          <td>1.9450</td>
+          <td>1.9450</td>
+          <td>1.9450</td>
+          <td><span style="color:var(--series-red)">+1.67%</span></td>
+          <td>240,189,082.61</td>
+          <td>4496.76</td>
+        </tr><tr>
+          <td>2025/08/22</td>
+          <td>1.9130</td>
+          <td>1.9130</td>
+          <td>1.9130</td>
+          <td><span style="color:var(--text-secondary)">+0.00%</span></td>
+          <td>236,231,850.83</td>
+          <td>4378.00</td>
+        </tr><tr>
+          <td>2025/08/15</td>
+          <td>1.9130</td>
+          <td>1.9130</td>
+          <td>1.9130</td>
+          <td><span style="color:var(--series-red)">+2.08%</span></td>
+          <td>236,228,875.65</td>
+          <td>4202.35</td>
+        </tr><tr>
+          <td>2025/08/08</td>
+          <td>1.8740</td>
+          <td>1.8740</td>
+          <td>1.8740</td>
+          <td><span style="color:var(--series-red)">+1.90%</span></td>
+          <td>237,625,970.13</td>
+          <td>4104.97</td>
+        </tr><tr>
+          <td>2025/08/01</td>
+          <td>1.8390</td>
+          <td>1.8390</td>
+          <td>1.8390</td>
+          <td><span style="color:var(--series-green)">-2.02%</span></td>
+          <td>233,161,653.75</td>
+          <td>4054.93</td>
+        </tr><tr>
+          <td>2025/07/25</td>
+          <td>1.8770</td>
+          <td>1.8770</td>
+          <td>1.8770</td>
+          <td><span style="color:var(--series-red)">+0.97%</span></td>
+          <td>238,026,692.63</td>
+          <td>4127.16</td>
+        </tr><tr>
+          <td>2025/07/18</td>
+          <td>1.8590</td>
+          <td>1.8590</td>
+          <td>1.8590</td>
+          <td><span style="color:var(--series-red)">+1.53%</span></td>
+          <td>235,777,246.34</td>
+          <td>4058.55</td>
+        </tr><tr>
+          <td>2025/07/11</td>
+          <td>1.8310</td>
+          <td>1.8310</td>
+          <td>1.8310</td>
+          <td><span style="color:var(--series-green)">-0.81%</span></td>
+          <td>231,999,722.68</td>
+          <td>4014.81</td>
+        </tr><tr>
+          <td>2025/07/04</td>
+          <td>1.8460</td>
+          <td>1.8460</td>
+          <td>1.8460</td>
+          <td><span style="color:var(--series-red)">+0.38%</span></td>
+          <td>233,895,599.49</td>
+          <td>3982.20</td>
+        </tr><tr>
+          <td>2025/06/27</td>
+          <td>1.8390</td>
+          <td>1.8390</td>
+          <td>1.8390</td>
+          <td><span style="color:var(--series-red)">+0.49%</span></td>
+          <td>233,002,048.96</td>
+          <td>3921.76</td>
+        </tr><tr>
+          <td>2025/06/20</td>
+          <td>1.8300</td>
+          <td>1.8300</td>
+          <td>1.8300</td>
+          <td><span style="color:var(--series-red)">+0.49%</span></td>
+          <td>231,906,712.29</td>
+          <td>3846.64</td>
+        </tr><tr>
+          <td>2025/06/13</td>
+          <td>1.8210</td>
+          <td>1.8210</td>
+          <td>1.8210</td>
+          <td><span style="color:var(--series-green)">-0.82%</span></td>
+          <td>230,750,342.08</td>
+          <td>3864.18</td>
+        </tr><tr>
+          <td>2025/06/06</td>
+          <td>1.8360</td>
+          <td>1.8360</td>
+          <td>1.8360</td>
+          <td><span style="color:var(--series-green)">-1.98%</span></td>
+          <td>238,011,673.24</td>
+          <td>3873.98</td>
+        </tr><tr>
+          <td>2025/05/30</td>
+          <td>1.8730</td>
+          <td>1.8730</td>
+          <td>1.8730</td>
+          <td><span style="color:var(--series-green)">-1.00%</span></td>
+          <td>242,800,812.31</td>
+          <td>3840.23</td>
+        </tr><tr>
+          <td>2025/05/23</td>
+          <td>1.8920</td>
+          <td>1.8920</td>
+          <td>1.8920</td>
+          <td><span style="color:var(--series-red)">+1.88%</span></td>
+          <td>245,240,759.78</td>
+          <td>3882.27</td>
+        </tr><tr>
+          <td>2025/05/16</td>
+          <td>1.8570</td>
+          <td>1.8570</td>
+          <td>1.8570</td>
+          <td><span style="color:var(--series-red)">+1.31%</span></td>
+          <td>240,684,095.13</td>
+          <td>3889.09</td>
+        </tr><tr>
+          <td>2025/05/09</td>
+          <td>1.8330</td>
+          <td>1.8330</td>
+          <td>1.8330</td>
+          <td><span style="color:var(--series-red)">+2.98%</span></td>
+          <td>237,229,297.57</td>
+          <td>3846.16</td>
+        </tr><tr>
+          <td>2025/04/30</td>
+          <td>1.7800</td>
+          <td>1.7800</td>
+          <td>1.7800</td>
+          <td><span style="color:var(--series-red)">+0.79%</span></td>
+          <td>230,339,183.87</td>
+          <td>3770.57</td>
+        </tr><tr>
+          <td>2025/04/25</td>
+          <td>1.7660</td>
+          <td>1.7660</td>
+          <td>1.7660</td>
+          <td><span style="color:var(--series-red)">+3.15%</span></td>
+          <td>228,520,938.68</td>
+          <td>3786.99</td>
+        </tr><tr>
+          <td>2025/04/18</td>
+          <td>1.7120</td>
+          <td>1.7120</td>
+          <td>1.7120</td>
+          <td><span style="color:var(--series-red)">+1.18%</span></td>
+          <td>221,592,919.13</td>
+          <td>3772.52</td>
+        </tr><tr>
+          <td>2025/04/11</td>
+          <td>1.6920</td>
+          <td>1.6920</td>
+          <td>1.6920</td>
+          <td><span style="color:var(--series-green)">-5.37%</span></td>
+          <td>218,776,832.52</td>
+          <td>3750.52</td>
+        </tr><tr>
+          <td>2025/04/03</td>
+          <td>1.7880</td>
+          <td>1.7880</td>
+          <td>1.7880</td>
+          <td><span style="color:var(--series-green)">-3.19%</span></td>
+          <td>232,387,161.72</td>
+          <td>3861.50</td>
+        </tr><tr>
+          <td>2025/03/28</td>
+          <td>1.8470</td>
+          <td>1.8470</td>
+          <td>1.8470</td>
+          <td><span style="color:var(--series-red)">+0.71%</span></td>
+          <td>240,002,107.53</td>
+          <td>3915.17</td>
+        </tr><tr>
+          <td>2025/03/21</td>
+          <td>1.8340</td>
+          <td>1.8340</td>
+          <td>1.8340</td>
+          <td><span style="color:var(--series-red)">+0.66%</span></td>
+          <td>238,295,484.68</td>
+          <td>3914.70</td>
+        </tr><tr>
+          <td>2025/03/14</td>
+          <td>1.8220</td>
+          <td>1.8220</td>
+          <td>1.8220</td>
+          <td><span style="color:var(--series-green)">-1.14%</span></td>
+          <td>236,807,347.57</td>
+          <td>4006.56</td>
+        </tr><tr>
+          <td>2025/03/07</td>
+          <td>1.8430</td>
+          <td>1.8430</td>
+          <td>1.8430</td>
+          <td><span style="color:var(--series-red)">+5.25%</span></td>
+          <td>227,980,841.18</td>
+          <td>3944.01</td>
+        </tr><tr>
+          <td>2025/02/28</td>
+          <td>1.7510</td>
+          <td>1.7510</td>
+          <td>1.7510</td>
+          <td><span style="color:var(--series-green)">-3.31%</span></td>
+          <td>217,877,091.32</td>
+          <td>3890.05</td>
+        </tr><tr>
+          <td>2025/02/21</td>
+          <td>1.8110</td>
+          <td>1.8110</td>
+          <td>1.8110</td>
+          <td><span style="color:var(--series-red)">+4.38%</span></td>
+          <td>222,168,125.10</td>
+          <td>3978.44</td>
+        </tr><tr>
+          <td>2025/02/14</td>
+          <td>1.7350</td>
+          <td>1.7350</td>
+          <td>1.7350</td>
+          <td><span style="color:var(--series-red)">+6.31%</span></td>
+          <td>212,902,099.01</td>
+          <td>3939.01</td>
+        </tr><tr>
+          <td>2025/02/07</td>
+          <td>1.6320</td>
+          <td>1.6320</td>
+          <td>1.6320</td>
+          <td><span style="color:var(--series-red)">+5.09%</span></td>
+          <td>201,487,514.54</td>
+          <td>3892.70</td>
+        </tr><tr>
+          <td>2025/01/27</td>
+          <td>1.5530</td>
+          <td>1.5530</td>
+          <td>1.5530</td>
+          <td><span style="color:var(--series-red)">+0.84%</span></td>
+          <td>191,662,333.29</td>
+          <td>3817.08</td>
+        </tr><tr>
+          <td>2025/01/24</td>
+          <td>1.5400</td>
+          <td>1.5400</td>
+          <td>1.5400</td>
+          <td><span style="color:var(--series-red)">+0.85%</span></td>
+          <td>190,120,008.88</td>
+          <td>3832.86</td>
+        </tr><tr>
+          <td>2025/01/17</td>
+          <td>1.5270</td>
+          <td>1.5270</td>
+          <td>1.5270</td>
+          <td><span style="color:var(--series-red)">+0.59%</span></td>
+          <td>188,419,751.31</td>
+          <td>3812.34</td>
+        </tr><tr>
+          <td>2025/01/10</td>
+          <td>1.5180</td>
+          <td>1.5180</td>
+          <td>1.5180</td>
+          <td><span style="color:var(--series-green)">-5.48%</span></td>
+          <td>187,530,042.07</td>
+          <td>3732.48</td>
+        </tr><tr>
+          <td>2025/01/03</td>
+          <td>1.6060</td>
+          <td>1.6060</td>
+          <td>1.6060</td>
+          <td><span style="color:var(--series-green)">-1.23%</span></td>
+          <td>198,371,309.03</td>
+          <td>3775.16</td>
+        </tr><tr>
+          <td>2024/12/27</td>
+          <td>1.6260</td>
+          <td>1.6260</td>
+          <td>1.6260</td>
+          <td><span style="color:var(--series-green)">-0.31%</span></td>
+          <td>200,932,778.46</td>
+          <td>3981.03</td>
+        </tr><tr>
+          <td>2024/12/20</td>
+          <td>1.6310</td>
+          <td>1.6310</td>
+          <td>1.6310</td>
+          <td><span style="color:var(--series-red)">+2.77%</span></td>
+          <td>201,541,202.43</td>
+          <td>3927.74</td>
+        </tr><tr>
+          <td>2024/12/13</td>
+          <td>1.5870</td>
+          <td>1.5870</td>
+          <td>1.5870</td>
+          <td><span style="color:var(--series-red)">+0.51%</span></td>
+          <td>196,023,333.36</td>
+          <td>3933.18</td>
+        </tr><tr>
+          <td>2024/12/06</td>
+          <td>1.5790</td>
+          <td>1.5790</td>
+          <td>1.5790</td>
+          <td><span style="color:var(--series-red)">+3.81%</span></td>
+          <td>200,668,358.69</td>
+          <td>3973.14</td>
+        </tr><tr>
+          <td>2024/11/29</td>
+          <td>1.5210</td>
+          <td>1.5210</td>
+          <td>1.5210</td>
+          <td><span style="color:var(--series-green)">-0.59%</span></td>
+          <td>193,341,595.80</td>
+          <td>3916.58</td>
+        </tr><tr>
+          <td>2024/11/22</td>
+          <td>1.5300</td>
+          <td>1.5300</td>
+          <td>1.5300</td>
+          <td><span style="color:var(--series-green)">-0.91%</span></td>
+          <td>194,432,272.41</td>
+          <td>3865.70</td>
+        </tr><tr>
+          <td>2024/11/15</td>
+          <td>1.5440</td>
+          <td>1.5440</td>
+          <td>1.5440</td>
+          <td><span style="color:var(--series-green)">-2.34%</span></td>
+          <td>196,221,768.88</td>
+          <td>3968.83</td>
+        </tr><tr>
+          <td>2024/11/08</td>
+          <td>1.5810</td>
+          <td>1.5810</td>
+          <td>1.5810</td>
+          <td><span style="color:var(--series-red)">+1.22%</span></td>
+          <td>209,883,565.48</td>
+          <td>4104.05</td>
+        </tr><tr>
+          <td>2024/11/01</td>
+          <td>1.5620</td>
+          <td>1.5620</td>
+          <td>1.5620</td>
+          <td><span style="color:var(--series-green)">-1.51%</span></td>
+          <td>207,401,712.52</td>
+          <td>3890.02</td>
+        </tr><tr>
+          <td>2024/10/25</td>
+          <td>1.5860</td>
+          <td>1.5860</td>
+          <td>1.5860</td>
+          <td><span style="color:var(--series-green)">-1.55%</span></td>
+          <td>210,490,348.32</td>
+          <td>3956.42</td>
+        </tr><tr>
+          <td>2024/10/18</td>
+          <td>1.6110</td>
+          <td>1.6110</td>
+          <td>1.6110</td>
+          <td><span style="color:var(--series-green)">-1.10%</span></td>
+          <td>210,755,028.32</td>
+          <td>3925.23</td>
+        </tr><tr>
+          <td>2024/10/11</td>
+          <td>1.6290</td>
+          <td>1.6290</td>
+          <td>1.6290</td>
+          <td><span style="color:var(--series-red)">+0.25%</span></td>
+          <td>218,332,355.61</td>
+          <td>3887.17</td>
+        </tr><tr>
+          <td>2024/09/30</td>
+          <td>1.6250</td>
+          <td>1.6250</td>
+          <td>1.6250</td>
+          <td><span style="color:var(--series-red)">+2.33%</span></td>
+          <td>217,782,605.90</td>
+          <td>4017.85</td>
+        </tr><tr>
+          <td>2024/09/27</td>
+          <td>1.5880</td>
+          <td>1.5880</td>
+          <td>1.5880</td>
+          <td><span style="color:var(--series-red)">+10.97%</span></td>
+          <td>212,835,717.31</td>
+          <td>3703.68</td>
+        </tr><tr>
+          <td>2024/09/20</td>
+          <td>1.4310</td>
+          <td>1.4310</td>
+          <td>1.4310</td>
+          <td><span style="color:var(--series-red)">+3.10%</span></td>
+          <td>193,771,235.07</td>
+          <td>3201.05</td>
+        </tr><tr>
+          <td>2024/09/13</td>
+          <td>1.3880</td>
+          <td>1.3880</td>
+          <td>1.3880</td>
+          <td><span style="color:var(--series-green)">-0.07%</span></td>
+          <td>188,006,366.40</td>
+          <td>3159.25</td>
+        </tr><tr>
+          <td>2024/09/06</td>
+          <td>1.3890</td>
+          <td>1.3890</td>
+          <td>1.3890</td>
+          <td><span style="color:var(--series-green)">-1.98%</span></td>
+          <td>187,669,499.72</td>
+          <td>3231.35</td>
+        </tr><tr>
+          <td>2024/08/30</td>
+          <td>1.4170</td>
+          <td>1.4170</td>
+          <td>1.4170</td>
+          <td><span style="color:var(--series-red)">+0.21%</span></td>
+          <td>191,427,523.64</td>
+          <td>3321.43</td>
+        </tr><tr>
+          <td>2024/08/23</td>
+          <td>1.4140</td>
+          <td>1.4140</td>
+          <td>1.4140</td>
+          <td><span style="color:var(--series-red)">+1.58%</span></td>
+          <td>190,983,583.02</td>
+          <td>3327.19</td>
+        </tr><tr>
+          <td>2024/08/16</td>
+          <td>1.3920</td>
+          <td>1.3920</td>
+          <td>1.3920</td>
+          <td><span style="color:var(--series-red)">+0.94%</span></td>
+          <td>187,970,093.32</td>
+          <td>3345.63</td>
+        </tr><tr>
+          <td>2024/08/09</td>
+          <td>1.3790</td>
+          <td>1.3790</td>
+          <td>1.3790</td>
+          <td><span style="color:var(--series-green)">-0.22%</span></td>
+          <td>186,333,935.18</td>
+          <td>3331.63</td>
+        </tr><tr>
+          <td>2024/08/02</td>
+          <td>1.3820</td>
+          <td>1.3820</td>
+          <td>1.3820</td>
+          <td><span style="color:var(--series-red)">+0.51%</span></td>
+          <td>186,697,800.47</td>
+          <td>3384.39</td>
+        </tr><tr>
+          <td>2024/07/26</td>
+          <td>1.3750</td>
+          <td>1.3750</td>
+          <td>1.3750</td>
+          <td><span style="color:var(--series-green)">-1.57%</span></td>
+          <td>185,704,285.05</td>
+          <td>3409.29</td>
+        </tr><tr>
+          <td>2024/07/19</td>
+          <td>1.3970</td>
+          <td>1.3970</td>
+          <td>1.3970</td>
+          <td><span style="color:var(--series-green)">-3.79%</span></td>
+          <td>188,646,264.96</td>
+          <td>3539.02</td>
+        </tr><tr>
+          <td>2024/07/12</td>
+          <td>1.4520</td>
+          <td>1.4520</td>
+          <td>1.4520</td>
+          <td></td>
+          <td>196,151,156.17</td>
+          <td>3472.40</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+  <div class="data-source">
+    <strong>数据来源：</strong>大禾投资周净值及产品序列表-20260612.xls → 工作表「大禾掘金3年1期」· 本页数据与原工作表完全对应，可在Excel中打开同名工作表核验。
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+function toggleTheme() {
+  const root = document.querySelector('.viz-root');
+  const current = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+}
+const tooltip = document.getElementById('tooltip');
+function showTooltipHTML(html, e) {
+  tooltip.innerHTML = html;
+  tooltip.classList.add('visible');
+  moveTooltip(e);
+}
+function hideTooltip() { tooltip.classList.remove('visible'); }
+function moveTooltip(e) {
+  if (!e) return;
+  const tx = e.clientX + 16;
+  const ty = e.clientY - 60;
+  tooltip.style.left = Math.min(tx, window.innerWidth - 220) + 'px';
+  tooltip.style.top = Math.max(ty, 10) + 'px';
+}
+document.addEventListener('mousemove', moveTooltip);
+</script>
+
+<script>
+const DATA = [{"date": "2020-03-17", "nav": 1.0, "hs300": 1.0, "asset": 2000040.0}, {"date": "2020-03-27", "nav": 1.0, "hs300": 1.0001, "asset": 1999314.46}, {"date": "2020-04-10", "nav": 0.999, "hs300": 1.016, "asset": 1997899.43}, {"date": "2020-04-24", "nav": 0.999, "hs300": 1.0235, "asset": 1997164.47}, {"date": "2020-05-08", "nav": 1.029, "hs300": 1.0685, "asset": 2058708.97}, {"date": "2020-05-22", "nav": 1.031, "hs300": 1.0308, "asset": 2061372.19}, {"date": "2020-06-05", "nav": 1.095, "hs300": 1.0786, "asset": 2190409.98}, {"date": "2020-06-19", "nav": 1.102, "hs300": 1.1049, "asset": 2204436.69}, {"date": "2020-07-03", "nav": 1.189, "hs300": 1.1914, "asset": 2378073.03}, {"date": "2020-07-17", "nav": 1.255, "hs300": 1.2251, "asset": 2510590.25}, {"date": "2020-07-31", "nav": 1.281, "hs300": 1.2656, "asset": 2561670.47}, {"date": "2020-08-14", "nav": 1.274, "hs300": 1.2682, "asset": 2548270.04}, {"date": "2020-08-28", "nav": 1.354, "hs300": 1.3058, "asset": 2707662.91}, {"date": "2020-09-11", "nav": 1.311, "hs300": 1.2474, "asset": 2622522.85}, {"date": "2020-09-25", "nav": 1.231, "hs300": 1.2319, "asset": 3415341.96}, {"date": "2020-10-09", "nav": 1.272, "hs300": 1.2619, "asset": 3528777.62}, {"date": "2020-10-23", "nav": 1.276, "hs300": 1.2719, "asset": 7511623.5}, {"date": "2020-11-06", "nav": 1.277, "hs300": 1.317, "asset": 8529963.09}, {"date": "2020-11-20", "nav": 1.273, "hs300": 1.3325, "asset": 9497727.55}, {"date": "2020-12-04", "nav": 1.307, "hs300": 1.3656, "asset": 13949940.86}, {"date": "2020-12-18", "nav": 1.329, "hs300": 1.3478, "asset": 21244372.11}, {"date": "2020-12-31", "nav": 1.382, "hs300": 1.4048, "asset": 26331978.26}, {"date": "2021-01-15", "nav": 1.467, "hs300": 1.4713, "asset": 34393675.06}, {"date": "2021-01-29", "nav": 1.482, "hs300": 1.4427, "asset": 49222004.18}, {"date": "2021-02-10", "nav": 1.738, "hs300": 1.5656, "asset": 76468404.1}, {"date": "2021-02-26", "nav": 1.467, "hs300": 1.4386, "asset": 79859199.98}, {"date": "2021-03-12", "nav": 1.408, "hs300": 1.3873, "asset": 128888253.48}, {"date": "2021-03-26", "nav": 1.391, "hs300": 1.3581, "asset": 129379770.79}, {"date": "2021-04-09", "nav": 1.394, "hs300": 1.3574, "asset": 130652441.88}, {"date": "2021-04-23", "nav": 1.439, "hs300": 1.3843, "asset": 156618039.13}, {"date": "2021-05-07", "nav": 1.321, "hs300": 1.3468, "asset": 158936841.18}, {"date": "2021-05-21", "nav": 1.377, "hs300": 1.384, "asset": 170589333.91}, {"date": "2021-06-04", "nav": 1.487, "hs300": 1.4239, "asset": 185354232.78}, {"date": "2021-06-18", "nav": 1.412, "hs300": 1.3754, "asset": 190127221.03}, {"date": "2021-07-02", "nav": 1.366, "hs300": 1.3697, "asset": 190787150.46}, {"date": "2021-07-16", "nav": 1.33, "hs300": 1.3734, "asset": 188459698.56}, {"date": "2021-07-30", "nav": 1.138, "hs300": 1.2969, "asset": 162075151.08}, {"date": "2021-08-13", "nav": 1.142, "hs300": 1.3333, "asset": 165041502.73}, {"date": "2021-08-27", "nav": 1.082, "hs300": 1.3012, "asset": 156369551.28}, {"date": "2021-09-10", "nav": 1.135, "hs300": 1.3515, "asset": 164005048.55}, {"date": "2021-09-24", "nav": 1.103, "hs300": 1.3072, "asset": 159621058.81}, {"date": "2021-10-08", "nav": 1.183, "hs300": 1.3289, "asset": 171137066.94}, {"date": "2021-10-22", "nav": 1.225, "hs300": 1.337, "asset": 177227206.28}, {"date": "2021-11-05", "nav": 1.156, "hs300": 1.3053, "asset": 167186135.44}, {"date": "2021-11-19", "nav": 1.173, "hs300": 1.3182, "asset": 169721724.54}, {"date": "2021-12-03", "nav": 1.181, "hs300": 1.3211, "asset": 170834996.66}, {"date": "2021-12-17", "nav": 1.19, "hs300": 1.3356, "asset": 172113298.24}, {"date": "2021-12-31", "nav": 1.223, "hs300": 1.3318, "asset": 176903078.01}, {"date": "2022-01-14", "nav": 1.175, "hs300": 1.2742, "asset": 170429918.9}, {"date": "2022-01-28", "nav": 1.184, "hs300": 1.2302, "asset": 171754924.51}, {"date": "2022-02-18", "nav": 1.193, "hs300": 1.2538, "asset": 173119711.19}, {"date": "2022-03-04", "nav": 1.074, "hs300": 1.2121, "asset": 155890806.9}, {"date": "2022-03-18", "nav": 1.019, "hs300": 1.1499, "asset": 147833305.62}, {"date": "2022-04-01", "nav": 1.034, "hs300": 1.1527, "asset": 149971511.97}, {"date": "2022-04-15", "nav": 1.033, "hs300": 1.1291, "asset": 160355377.7}, {"date": "2022-04-29", "nav": 1.061, "hs300": 1.0826, "asset": 164678367.63}, {"date": "2022-05-13", "nav": 1.028, "hs300": 1.0752, "asset": 159606254.78}, {"date": "2022-05-27", "nav": 0.997, "hs300": 1.0786, "asset": 154792605.1}, {"date": "2022-06-10", "nav": 1.105, "hs300": 1.1427, "asset": 171641062.16}, {"date": "2022-06-24", "nav": 1.125, "hs300": 1.1847, "asset": 174676567.94}, {"date": "2022-07-08", "nav": 1.084, "hs300": 1.1938, "asset": 168335265.0}, {"date": "2022-07-22", "nav": 1.042, "hs300": 1.1425, "asset": 161765271.22}, {"date": "2022-08-05", "nav": 0.996, "hs300": 1.1206, "asset": 154611273.76}, {"date": "2022-08-19", "nav": 1.001, "hs300": 1.119, "asset": 155486147.68}, {"date": "2022-09-02", "nav": 1.024, "hs300": 1.0846, "asset": 158949765.29}, {"date": "2022-09-16", "nav": 0.973, "hs300": 1.0601, "asset": 151011337.12}, {"date": "2022-09-30", "nav": 0.939, "hs300": 1.0257, "asset": 145840183.73}, {"date": "2022-10-21", "nav": 0.819, "hs300": 1.009, "asset": 127178418.19}, {"date": "2022-11-04", "nav": 0.837, "hs300": 1.0155, "asset": 129935664.3}, {"date": "2022-11-18", "nav": 0.976, "hs300": 1.0248, "asset": 151530493.09}, {"date": "2022-12-02", "nav": 0.997, "hs300": 1.0435, "asset": 154814071.84}, {"date": "2022-12-16", "nav": 1.059, "hs300": 1.0659, "asset": 164417350.6}, {"date": "2022-12-30", "nav": 1.102, "hs300": 1.0437, "asset": 171147062.35}, {"date": "2023-01-13", "nav": 1.234, "hs300": 1.0983, "asset": 191540222.37}, {"date": "2023-02-03", "nav": 1.26, "hs300": 1.1164, "asset": 195574638.29}, {"date": "2023-02-17", "nav": 1.237, "hs300": 1.0876, "asset": 192007833.93}, {"date": "2023-03-03", "nav": 1.244, "hs300": 1.1135, "asset": 193165633.17}, {"date": "2023-03-17", "nav": 1.176, "hs300": 1.0672, "asset": 182632210.39}, {"date": "2023-03-31", "nav": 1.223, "hs300": 1.092, "asset": 189977116.05}, {"date": "2023-04-14", "nav": 1.205, "hs300": 1.1031, "asset": 187173016.96}, {"date": "2023-04-28", "nav": 1.248, "hs300": 1.0861, "asset": 203966531.79}, {"date": "2023-05-12", "nav": 1.218, "hs300": 1.0615, "asset": 196598405.6}, {"date": "2023-05-26", "nav": 1.17, "hs300": 1.0381, "asset": 188886714.25}, {"date": "2023-06-09", "nav": 1.254, "hs300": 1.0342, "asset": 202368510.48}, {"date": "2023-06-21", "nav": 1.293, "hs300": 1.0416, "asset": 208756970.56}, {"date": "2023-07-07", "nav": 1.274, "hs300": 1.0313, "asset": 205613054.6}, {"date": "2023-07-21", "nav": 1.27, "hs300": 1.0303, "asset": 205003347.1}, {"date": "2023-08-04", "nav": 1.297, "hs300": 1.0838, "asset": 209352293.3}, {"date": "2023-08-18", "nav": 1.236, "hs300": 1.02, "asset": 199397499.02}, {"date": "2023-09-01", "nav": 1.267, "hs300": 1.0221, "asset": 204458268.45}, {"date": "2023-09-15", "nav": 1.231, "hs300": 0.9998, "asset": 198637185.87}, {"date": "2023-09-28", "nav": 1.194, "hs300": 0.9946, "asset": 192727936.69}, {"date": "2023-10-20", "nav": 1.152, "hs300": 0.9463, "asset": 185925926.34}, {"date": "2023-11-03", "nav": 1.156, "hs300": 0.9662, "asset": 186527399.53}, {"date": "2023-11-17", "nav": 1.145, "hs300": 0.9618, "asset": 183967154.91}, {"date": "2023-12-01", "nav": 1.124, "hs300": 0.9389, "asset": 180543924.39}, {"date": "2023-12-15", "nav": 1.116, "hs300": 0.9008, "asset": 178341729.87}, {"date": "2023-12-29", "nav": 1.153, "hs300": 0.9249, "asset": 184245905.61}, {"date": "2024-01-12", "nav": 1.16, "hs300": 0.8853, "asset": 184245959.86}, {"date": "2024-01-26", "nav": 1.189, "hs300": 0.8987, "asset": 188055968.98}, {"date": "2024-02-08", "nav": 1.242, "hs300": 0.9071, "asset": 194758049.01}, {"date": "2024-03-01", "nav": 1.341, "hs300": 0.9537, "asset": 209258814.58}, {"date": "2024-03-15", "nav": 1.33, "hs300": 0.9623, "asset": 196328566.0}, {"date": "2024-03-29", "nav": 1.341, "hs300": 0.9536, "asset": 197966131.84}, {"date": "2024-04-12", "nav": 1.355, "hs300": 0.937, "asset": 198173667.92}, {"date": "2024-04-26", "nav": 1.422, "hs300": 0.9662, "asset": 205803405.24}, {"date": "2024-05-10", "nav": 1.496, "hs300": 0.9883, "asset": 216512243.72}, {"date": "2024-05-24", "nav": 1.446, "hs300": 0.9708, "asset": 210899220.26}, {"date": "2024-06-07", "nav": 1.426, "hs300": 0.9635, "asset": 207931662.19}, {"date": "2024-06-21", "nav": 1.431, "hs300": 0.9423, "asset": 206692885.74}, {"date": "2024-07-05", "nav": 1.42, "hs300": 0.9249, "asset": 201205138.1}, {"date": "2024-07-19", "nav": 1.397, "hs300": 0.954, "asset": 188646264.96}, {"date": "2024-08-02", "nav": 1.382, "hs300": 0.9123, "asset": 186697800.47}, {"date": "2024-08-16", "nav": 1.392, "hs300": 0.9019, "asset": 187970093.32}, {"date": "2024-08-30", "nav": 1.417, "hs300": 0.8953, "asset": 191427523.64}, {"date": "2024-09-13", "nav": 1.388, "hs300": 0.8516, "asset": 188006366.4}, {"date": "2024-09-27", "nav": 1.588, "hs300": 0.9984, "asset": 212835717.31}, {"date": "2024-10-11", "nav": 1.629, "hs300": 1.0478, "asset": 218332355.61}, {"date": "2024-10-25", "nav": 1.586, "hs300": 1.0665, "asset": 210490348.32}, {"date": "2024-11-08", "nav": 1.581, "hs300": 1.1063, "asset": 209883565.48}, {"date": "2024-11-22", "nav": 1.53, "hs300": 1.0421, "asset": 194432272.41}, {"date": "2024-12-06", "nav": 1.579, "hs300": 1.071, "asset": 200668358.69}, {"date": "2024-12-20", "nav": 1.631, "hs300": 1.0588, "asset": 201541202.43}, {"date": "2025-01-03", "nav": 1.606, "hs300": 1.0177, "asset": 198371309.03}, {"date": "2025-01-17", "nav": 1.527, "hs300": 1.0277, "asset": 188419751.31}, {"date": "2025-01-27", "nav": 1.553, "hs300": 1.029, "asset": 191662333.29}, {"date": "2025-02-14", "nav": 1.735, "hs300": 1.0618, "asset": 212902099.01}, {"date": "2025-02-28", "nav": 1.751, "hs300": 1.0486, "asset": 217877091.32}, {"date": "2025-03-14", "nav": 1.822, "hs300": 1.08, "asset": 236807347.57}, {"date": "2025-03-28", "nav": 1.847, "hs300": 1.0554, "asset": 240002107.53}, {"date": "2025-04-11", "nav": 1.692, "hs300": 1.011, "asset": 218776832.52}, {"date": "2025-04-25", "nav": 1.766, "hs300": 1.0208, "asset": 228520938.68}, {"date": "2025-05-09", "nav": 1.833, "hs300": 1.0368, "asset": 237229297.57}, {"date": "2025-05-23", "nav": 1.892, "hs300": 1.0465, "asset": 245240759.78}, {"date": "2025-06-06", "nav": 1.836, "hs300": 1.0443, "asset": 238011673.24}, {"date": "2025-06-20", "nav": 1.83, "hs300": 1.0369, "asset": 231906712.29}, {"date": "2025-07-04", "nav": 1.846, "hs300": 1.0735, "asset": 233895599.49}, {"date": "2025-07-18", "nav": 1.859, "hs300": 1.094, "asset": 235777246.34}, {"date": "2025-08-01", "nav": 1.839, "hs300": 1.0931, "asset": 233161653.75}, {"date": "2025-08-15", "nav": 1.913, "hs300": 1.1328, "asset": 236228875.65}, {"date": "2025-08-29", "nav": 1.945, "hs300": 1.2122, "asset": 240189082.61}, {"date": "2025-09-12", "nav": 2.007, "hs300": 1.219, "asset": 239599247.89}, {"date": "2025-09-26", "nav": 1.996, "hs300": 1.2265, "asset": 237850567.34}, {"date": "2025-10-10", "nav": 1.972, "hs300": 1.2445, "asset": 235041237.11}, {"date": "2025-10-24", "nav": 2.012, "hs300": 1.2564, "asset": 236983079.48}, {"date": "2025-11-07", "nav": 2.042, "hs300": 1.2612, "asset": 240601677.31}, {"date": "2025-11-21", "nav": 2.087, "hs300": 1.2005, "asset": 243036301.59}, {"date": "2025-12-05", "nav": 2.166, "hs300": 1.2358, "asset": 252232881.46}, {"date": "2025-12-19", "nav": 2.101, "hs300": 1.2314, "asset": 236140937.12}, {"date": "2025-12-31", "nav": 2.073, "hs300": 1.2481, "asset": 231536995.37}, {"date": "2026-01-16", "nav": 2.058, "hs300": 1.2755, "asset": 210524896.85}, {"date": "2026-01-30", "nav": 2.064, "hs300": 1.2687, "asset": 211226234.24}, {"date": "2026-02-13", "nav": 2.115, "hs300": 1.2563, "asset": 207769058.82}, {"date": "2026-03-06", "nav": 2.036, "hs300": 1.2563, "asset": 199997304.46}, {"date": "2026-03-20", "nav": 2.003, "hs300": 1.2311, "asset": 188754581.91}, {"date": "2026-04-03", "nav": 2.032, "hs300": 1.1971, "asset": 191498635.0}, {"date": "2026-04-17", "nav": 2.061, "hs300": 1.2747, "asset": 192184320.64}, {"date": "2026-04-30", "nav": 2.122, "hs300": 1.2959, "asset": 197951709.2}, {"date": "2026-05-15", "nav": 2.152, "hs300": 1.31, "asset": 196523762.73}, {"date": "2026-05-29", "nav": 2.102, "hs300": 1.3187, "asset": 191923327.37}, {"date": "2026-06-12", "nav": 2.153, "hs300": 1.2878, "asset": 187750633.8}];
+// ===== SVG工具 =====
+function makeChart(containerId, width, height, margin) {
+  const container = document.getElementById(containerId);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.style.maxWidth = '100%';
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('transform', `translate(${margin.left},${margin.top})`);
+  svg.appendChild(g);
+  container.innerHTML = '';
+  container.appendChild(svg);
+  return { svg, g, innerW: width - margin.left - margin.right, innerH: height - margin.top - margin.bottom };
+}
+function hline(g, y, x1, x2) {
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  line.setAttribute('x1', x1); line.setAttribute('x2', x2);
+  line.setAttribute('y1', y); line.setAttribute('y2', y);
+  line.setAttribute('stroke', 'var(--gridline)'); line.setAttribute('stroke-width', '1');
+  g.appendChild(line);
+}
+function text(g, x, y, str, opts = {}) {
+  const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  t.setAttribute('x', x); t.setAttribute('y', y);
+  t.setAttribute('fill', opts.fill || 'var(--text-muted)');
+  t.setAttribute('font-size', opts.size || '11');
+  t.setAttribute('font-family', 'system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif');
+  if (opts.anchor) t.setAttribute('text-anchor', opts.anchor);
+  if (opts.weight) t.setAttribute('font-weight', opts.weight);
+  t.textContent = str; g.appendChild(t); return t;
+}
+// ===== 图1：双折线图 =====
+(function() {
+  const W = 1100, H = 400, M = { top: 16, right: 24, bottom: 50, left: 52 };
+  const { g, innerW, innerH } = makeChart('chart1-container', W, H, M);
+  const n = DATA.length;
+  const xScale = innerW / (n - 1);
+  const allVals = DATA.flatMap(d => [d.nav, d.hs300]);
+  const yMin = Math.min(...allVals) * 0.95;
+  const yMax = Math.max(...allVals) * 1.05;
+  const yRange = yMax - yMin;
+  const yScale = innerH / yRange;
+  const yToPx = v => innerH - (v - yMin) * yScale;
+  // Y轴
+  const yTicks = 6;
+  for (let i = 0; i <= yTicks; i++) {
+    const val = yMin + (yRange / yTicks) * i;
+    const y = yToPx(val);
+    hline(g, y, 0, innerW);
+    text(g, -8, y + 4, val.toFixed(2), { anchor: 'end', size: '11' });
+  }
+  // 产品净值面积+折线
+  let areaD = '';
+  DATA.forEach((d, i) => {
+    const x = i * xScale, y = yToPx(d.nav);
+    areaD += (i === 0 ? 'M' : 'L') + ` ${x},${y} `;
+  });
+  areaD += ` L ${(n-1)*xScale},${innerH} L 0,${innerH} Z`;
+  const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  area.setAttribute('d', areaD); area.setAttribute('fill', 'var(--area-fill)');
+  area.setAttribute('stroke', 'none'); g.appendChild(area);
+  // 产品净值折线
+  let lineD = '';
+  DATA.forEach((d, i) => {
+    const x = i * xScale, y = yToPx(d.nav);
+    lineD += (i === 0 ? 'M' : 'L') + ` ${x},${y} `;
+  });
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', lineD); path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'var(--line-stroke)'); path.setAttribute('stroke-width', '2');
+  path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+  g.appendChild(path);
+  // 沪深300折线
+  let hsD = '';
+  DATA.forEach((d, i) => {
+    const x = i * xScale, y = yToPx(d.hs300);
+    hsD += (i === 0 ? 'M' : 'L') + ` ${x},${y} `;
+  });
+  const hsPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  hsPath.setAttribute('d', hsD); hsPath.setAttribute('fill', 'none');
+  hsPath.setAttribute('stroke', 'var(--series-orange)'); hsPath.setAttribute('stroke-width', '1.5');
+  hsPath.setAttribute('stroke-dasharray', '4 3');
+  hsPath.setAttribute('stroke-linecap', 'round'); hsPath.setAttribute('stroke-linejoin', 'round');
+  g.appendChild(hsPath);
+  // 数据点（产品净值）
+  const dotStep = Math.max(1, Math.floor(n / 30));
+  DATA.forEach((d, i) => {
+    if (i % dotStep !== 0 && i !== n-1) return;
+    const cx = i * xScale, cy = yToPx(d.nav);
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); dot.setAttribute('r', '3.5');
+    dot.setAttribute('fill', 'var(--dot-fill)'); dot.style.cursor = 'pointer';
+    dot.addEventListener('mouseenter', (e) => {
+      dot.setAttribute('r', '5');
+      const ret = ((d.nav / DATA[0].nav - 1)*100).toFixed(2);
+      const hsRet = ((d.hs300 / DATA[0].hs300 - 1)*100).toFixed(2);
+      showTooltipHTML(`<div class="period">${d.date}</div>
+        <div class="value"><span class="swatch" style="background:var(--series-blue)"></span>复权净值：${d.nav.toFixed(4)} (累计${ret}%)</div>
+        <div class="value"><span class="swatch" style="background:var(--series-orange)"></span>沪深300：${d.hs300.toFixed(4)} (累计${hsRet}%)</div>`, e);
+    });
+    dot.addEventListener('mouseleave', () => { dot.setAttribute('r', '3.5'); hideTooltip(); });
+    g.appendChild(dot);
+  });
+  // X轴标签（年份）
+  let lastYear = '';
+  DATA.forEach((d, i) => {
+    const year = d.date.substring(0, 4);
+    if (year !== lastYear || i === n-1) {
+      text(g, i * xScale, innerH + 18, year, {
+        anchor: 'middle', size: '11', fill: 'var(--text-secondary)', weight: '500'
+      });
+      lastYear = year;
+    }
+  });
+  // 终点标注
+  const last = DATA[DATA.length - 1];
+  text(g, (n-1)*xScale - 4, yToPx(last.nav) - 8, last.nav.toFixed(3), {
+    anchor: 'end', size: '11', fill: 'var(--series-blue-dark)', weight: '600'
+  });
+})();
+// ===== 图2：资产净值柱状图 =====
+(function() {
+  const W = 1100, H = 340, M = { top: 16, right: 24, bottom: 50, left: 64 };
+  const { g, innerW, innerH } = makeChart('chart2-container', W, H, M);
+  const barCount = DATA.length;
+  const barSlotW = innerW / barCount;
+  const barW = Math.min(18, barSlotW * 0.7);
+  const barGap = (barSlotW - barW) / 2;
+  const maxAsset = Math.max(...DATA.map(d => d.asset));
+  const yMax = Math.ceil(maxAsset / 1e7) * 1e7 || 1;
+  const yScale = innerH / yMax;
+  // Y轴
+  const yTicks = 5;
+  for (let i = 0; i <= yTicks; i++) {
+    const val = (yMax / yTicks) * i;
+    const y = innerH - val * yScale;
+    hline(g, y, 0, innerW);
+    text(g, -8, y + 4, (val/1e8).toFixed(1) + '亿', { anchor: 'end', size: '11' });
+  }
+  // 柱子
+  DATA.forEach((d, i) => {
+    const x = barGap + i * barSlotW;
+    const barH = d.asset * yScale;
+    const y = innerH - barH;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    rect.setAttribute('x', x); rect.setAttribute('y', y);
+    rect.setAttribute('width', barW); rect.setAttribute('height', Math.max(barH, 0));
+    rect.setAttribute('rx', 2); rect.setAttribute('fill', 'var(--bar-fill)');
+    rect.style.cursor = 'pointer'; rect.style.transition = 'fill 0.15s';
+    rect.addEventListener('mouseenter', (e) => {
+      rect.setAttribute('fill', 'var(--bar-hover)');
+      showTooltipHTML(`<div class="period">${d.date}</div>
+        <div class="value"><span class="swatch" style="background:var(--series-blue)"></span>资产净值：${d.asset.toLocaleString('zh-CN')} 元</div>`, e);
+    });
+    rect.addEventListener('mouseleave', () => { rect.setAttribute('fill', 'var(--bar-fill)'); hideTooltip(); });
+    g.appendChild(rect);
+  });
+  // X轴标签
+  let lastYear = '';
+  DATA.forEach((d, i) => {
+    const year = d.date.substring(0, 4);
+    if (year !== lastYear || i === barCount-1) {
+      text(g, barGap + i*barSlotW + barW/2, innerH + 18, year, {
+        anchor: 'middle', size: '11', fill: 'var(--text-secondary)', weight: '500'
+      });
+      lastYear = year;
+    }
+  });
+  // 峰值标注
+  const peak = DATA.reduce((a, b) => a.asset > b.asset ? a : b);
+  const pi = DATA.indexOf(peak);
+  if (peak.asset > 0) {
+    const px = barGap + pi*barSlotW + barW/2;
+    const py = innerH - peak.asset * yScale;
+    text(g, px, py - 8, (peak.asset/1e8).toFixed(2) + '亿', {
+      anchor: 'middle', size: '10', fill: 'var(--series-blue-dark)', weight: '500'
+    });
+  }
+})();
+</script>
+</body>
+</html>
